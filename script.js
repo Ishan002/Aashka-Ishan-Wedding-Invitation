@@ -61,7 +61,11 @@ function placePads(el, n, scaleMax) {
 }
 
 // paint the art
-document.getElementById("bloom").innerHTML = bloomSVG();
+document.getElementById("kkGanesh").innerHTML = sideLotus();
+document.getElementById("feather").innerHTML = `<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="fe" cx=".5" cy=".4"><stop offset="0" stop-color="#0b2a6b"/><stop offset=".35" stop-color="#1c5fb8"/><stop offset=".55" stop-color="#1aa38a"/><stop offset=".8" stop-color="#d9b23a"/><stop offset="1" stop-color="#3f7a2a"/></radialGradient></defs>
+<path d="M50 138 Q49 90 50 20" stroke="#7a5612" stroke-width="2" fill="none"/>
+${Array.from({length:22},(_,i)=>{const y=30+i*4.6,l=10+Math.sin(i/22*Math.PI)*30;return `<path d="M50 ${y} q-${l} -6 -${l+4} -16 M50 ${y} q${l} -6 ${l+4} -16" stroke="#4f8a33" stroke-width="1" fill="none" opacity=".7"/>`}).join("")}
+<ellipse cx="50" cy="42" rx="26" ry="34" fill="url(#fe)" opacity=".95"/><ellipse cx="50" cy="40" rx="12" ry="16" fill="#0b2a6b"/><ellipse cx="50" cy="38" rx="6" ry="8" fill="#123f9a"/></svg>`;
 ["crest", "vcLotus", "footLotus"].forEach(id => document.getElementById(id).innerHTML = sideLotus());
 document.getElementById("knot").innerHTML = sideLotus({ leaves: false });
 document.querySelectorAll(".cd-lotus,.fc-lotus").forEach(el => el.innerHTML = sideLotus({ leaves: false }));
@@ -101,27 +105,41 @@ document.querySelectorAll(".hero-inner > *").forEach((el, i) => el.style.setProp
   });
 })();
 
-// ================= Intro: bloom =================
-const intro = document.getElementById("intro"), site = document.getElementById("site");
+// ================= Intro: darshan -> envelope -> kankotri =================
+const site = document.getElementById("site");
 const music = document.getElementById("music"), musicBtn = document.getElementById("musicBtn");
-const COLORS = ["#ef8fac", "#fbd3df", "#e3c16f", "#ffffff", "#2f7d5b", "#d2557d"];
+const COLORS = ["#e6c36e", "#fff0b8", "#9c1c3a", "#ffffff", "#b8862a", "#f5dca0"];
+const darshan = document.getElementById("darshan"), envStage = document.getElementById("envStage"), kk = document.getElementById("kankotri");
+const envelope = document.getElementById("envelope");
+setTimeout(() => darshan.classList.add("open"), 300);
+let toEnvDone = false;
+function toEnvelope() {
+  if (toEnvDone) return; toEnvDone = true;
+  envStage.classList.add("on"); darshan.classList.add("hide");
+  setTimeout(() => darshan.style.display = "none", 1300);
+}
+setTimeout(toEnvelope, 5200);
+darshan.addEventListener("click", () => { if (darshan.classList.contains("open")) setTimeout(toEnvelope, 600); });
 let opened = false;
-document.getElementById("bud").addEventListener("click", () => {
+function openEnvelope() {
   if (opened) return; opened = true;
   try { music.play().then(() => musicBtn.classList.add("playing")).catch(() => {}); } catch (e) {}
-  const bud = document.getElementById("bud"); bud.classList.add("open");
-  bud.querySelectorAll(".petal-g").forEach(g => g.style.transform = `rotate(${g.dataset.open}deg)`);
-  document.getElementById("introTap").textContent = "…a new beginning blooms";
-  if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
+  envelope.classList.add("open");
+  document.getElementById("envTap").textContent = "With love…";
+  if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+  setTimeout(() => { if (typeof confetti === "function") confetti({ particleCount: 110, spread: 90, startVelocity: 32, origin: { y: .45 }, colors: COLORS }); }, 1400);
+  setTimeout(() => { kk.classList.add("on"); envStage.classList.add("hide"); envStage.classList.remove("on"); }, 2700);
+  setTimeout(() => envStage.style.display = "none", 4000);
+}
+document.getElementById("seal").addEventListener("click", e => { e.stopPropagation(); openEnvelope(); });
+envelope.addEventListener("click", openEnvelope);
+document.getElementById("kkBtn").addEventListener("click", () => {
+  site.classList.add("show"); kk.classList.remove("on"); kk.classList.add("hide");
+  for (let i = 0; i < 50; i++) setTimeout(() => petal(rand(0, innerWidth), rand(-60, -10), true), i * 25);
   setTimeout(() => {
-    if (typeof confetti === "function") confetti({ particleCount: 120, spread: 90, startVelocity: 35, origin: { y: .55 }, colors: COLORS, shapes: ["circle"] });
-    for (let i = 0; i < 50; i++) setTimeout(() => petal(rand(0, innerWidth), rand(-60, -10), true), i * 25);
-  }, 1100);
-  setTimeout(() => { site.classList.add("show"); intro.classList.add("gone"); }, 2300);
-  setTimeout(() => {
-    intro.style.display = "none"; document.body.classList.remove("locked");
+    kk.style.display = "none"; document.body.classList.remove("locked"); scrollTo(0, 0);
     reveal(); watchLotus(); startPetals();
-  }, 3700);
+  }, 1200);
 });
 musicBtn.addEventListener("click", () => {
   if (music.paused) { music.play(); musicBtn.classList.add("playing"); }
@@ -156,7 +174,7 @@ function frame() {
 requestAnimationFrame(frame);
 
 // ================= Lotus petals falling =================
-const petalBg = ["linear-gradient(180deg,#fde3ea,#ef8fac)", "linear-gradient(180deg,#fff4f7,#f7b3c7)", "linear-gradient(180deg,#f7b3c7,#d2557d)", "linear-gradient(180deg,#fff6d6,#e3c16f)"];
+const petalBg = ["linear-gradient(180deg,#e0364f,#9c1c3a)", "linear-gradient(180deg,#ffcf5a,#f08a12)", "linear-gradient(180deg,#fff6d6,#e6c36e)", "linear-gradient(180deg,#c8183a,#7a0f24)"];
 function petal(x, y, burst) {
   const p = document.createElement("div"); p.className = "petal";
   const z = rand(9, 15); p.style.width = z + "px"; p.style.height = z * 1.7 + "px";

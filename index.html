@@ -7,7 +7,7 @@
 <meta name="description" content="We invite you to the wedding of Aashka &amp; Ishan — Thursday, 24 December 2026, 11:30 AM onwards · Taste Carnival, Vadodara">
 <meta property="og:title" content="Shubh Vivah · Aashka & Ishan">
 <meta property="og:description" content="Thursday, 24 December 2026 · 11:30 AM onwards · Taste Carnival, Vasna Bhayli Main Road, Vadodara">
-<meta name="theme-color" content="#0b2b33">
+<meta name="theme-color" content="#3a0a17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Italiana&family=Marcellus&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Rozha+One&family=Noto+Serif+Gujarati:wght@500;700&display=swap" rel="stylesheet">
@@ -18,30 +18,64 @@
 
 <canvas id="sky"></canvas>
 
-<!-- ============ INTRO: lotus pond at night ============ -->
-<div id="intro">
-  <div class="moon"></div>
-  <div class="stars"></div>
-  <div class="intro-top">
-    <p class="intro-shloka">॥ શ્રી ગણેશાય નમઃ ॥</p>
-    <h2 class="intro-title">शुभ विवाह</h2>
+<!-- ============ STAGE 1: Shreenathji darshan ============ -->
+<div id="darshan" class="stage">
+  <div class="damask"></div>
+  <div class="curtain cl"></div><div class="curtain cr"></div>
+  <div class="jharokha">
+    <div class="arch">
+      <img id="shreeImg" src="shreenathji.jpg" alt="Shreenathji" onerror="this.style.display='none';document.getElementById('shreeAlt').style.display='flex'">
+      <div class="shree-alt" id="shreeAlt">
+        <span class="feather" id="feather"></span>
+        <p class="sa-big">શ્રીનાથજી</p>
+        <p class="sa-small">॥ શ્રી ગોવર્ધનનાથજી ॥</p>
+      </div>
+    </div>
+    <span class="diya dl"><i></i></span><span class="diya dr"><i></i></span>
   </div>
-  <button class="bud" id="bud" aria-label="Open invitation">
-    <span class="bud-glow"></span>
-    <span class="lotus-bloom" id="bloom"></span>
-    <span class="bud-mono">AI</span>
-  </button>
-  <p class="intro-tap" id="introTap">Touch the lotus to let it bloom</p>
-  <div class="pond">
-    <div class="ripple r1"></div><div class="ripple r2"></div><div class="ripple r3"></div>
-    <div class="pads" id="introPads"></div>
+  <p class="jsk">॥ જય શ્રી કૃષ્ણ ॥</p>
+  <p class="d-sub">With the divine blessings of Shreenathji</p>
+</div>
+
+<!-- ============ STAGE 2: Royal envelope ============ -->
+<div id="envStage" class="stage">
+  <div class="damask"></div>
+  <p class="env-top">You have received an invitation</p>
+  <div class="envelope" id="envelope">
+    <div class="env-back"></div>
+    <div class="env-card"><p class="ec-shloka">॥ શ્રી ગણેશાય નમઃ ॥</p><p class="ec-title">શુભ વિવાહ</p><p class="ec-names">Aashka &amp; Ishan</p></div>
+    <div class="env-front"><div class="env-border"></div><p class="env-to">Shubh Vivah</p></div>
+    <div class="env-flap"><div class="flap-in"></div></div>
+    <button class="seal" id="seal" aria-label="Open the envelope"><span>AI</span></button>
+  </div>
+  <p class="env-tap" id="envTap">Touch the seal to open</p>
+</div>
+
+<!-- ============ STAGE 3: Kankotri ============ -->
+<div id="kankotri" class="stage">
+  <div class="damask"></div>
+  <div class="kk-card">
+    <div class="kk-corner c1"></div><div class="kk-corner c2"></div><div class="kk-corner c3"></div><div class="kk-corner c4"></div>
+    <div class="kk-ganesh" id="kkGanesh"></div>
+    <p class="kk-shloka">॥ શ્રી ગણેશાય નમઃ ॥</p>
+    <h2 class="kk-title">शुभ विवाह</h2>
+    <div class="kk-rule"><span></span><b>✦</b><span></span></div>
+    <div class="kk-msg">
+      <p>Our journey of love is about to begin a beautiful new chapter, and we cannot imagine celebrating this special moment without you.</p>
+      <p>You have been a part of our lives, and it would bring us immense happiness to have you beside us as we begin our journey together.</p>
+      <p>Your presence, love, and blessings are the most precious gifts we could ask for.</p>
+      <p>Please join us and make our wedding celebration truly unforgettable.</p>
+    </div>
+    <p class="kk-love">With love,</p>
+    <h3 class="kk-sign"><span class="fn">Aashka</span> <span class="amp">&amp;</span> <span class="fn">Ishan</span></h3>
+    <button class="kk-btn" id="kkBtn">View the Invitation</button>
   </div>
 </div>
 
 <main id="site">
 <audio id="music" loop preload="none"><source src="music.mp3" type="audio/mpeg"></audio>
 <button id="musicBtn" class="fab" aria-label="Music">♪</button>
-<button id="showerBtn" class="fab fab2" aria-label="Shower petals">🪷</button>
+<button id="showerBtn" class="fab fab2" aria-label="Shower petals">🌸</button>
 
 <!-- ============ HERO ============ -->
 <section class="hero">
