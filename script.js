@@ -246,7 +246,7 @@ river.addEventListener("click", e => {
 setInterval(() => { if (site.classList.contains("show")) floatDiya(rand(60, 170)); }, 3500);
 
 // ================= Share =================
-document.getElementById("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent("💍 Engagement Program 💍\nYou're invited to the engagement program of Aashka & Ishan — Thursday, 24 December 2026, 11:30 AM onwards at Taste Carnival, Vadodara.\nOpen the invite: " + location.href.split("?")[0]);
+document.getElementById("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent("💍 Engagement Programme 💍\nYou're invited to the engagement programme of Aashka & Ishan — Thursday, 24 December 2026, 11:30 AM onwards at Taste Carnival, Vadodara.\nOpen the invite: " + location.href.split("?")[0]);
 
 // ================= Reveal =================
 const items = document.querySelectorAll(".reveal");
