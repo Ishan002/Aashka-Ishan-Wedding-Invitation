@@ -1,202 +1,234 @@
-// ================= Mandala generator =================
-function mandalaSVG(stroke, fill) {
-  const c = 100;
-  let s = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="${stroke}" stroke-width="0.8">`;
-  const ring = (n, r1, r2, w, f) => {
-    for (let i = 0; i < n; i++) {
-      const a = (360 / n) * i;
-      s += `<path transform="rotate(${a} ${c} ${c})" d="M${c} ${c - r1} C ${c + w} ${c - (r1 + r2) / 2}, ${c + w * 0.4} ${c - r2}, ${c} ${c - r2} C ${c - w * 0.4} ${c - r2}, ${c - w} ${c - (r1 + r2) / 2}, ${c} ${c - r1} Z" ${f ? `fill="${fill}"` : ""}/>`;
-    }
-  };
-  [8, 14, 22, 40, 62, 84, 96].forEach(r => s += `<circle cx="${c}" cy="${c}" r="${r}"/>`);
-  ring(8, 8, 22, 7, true); ring(16, 22, 40, 6, false); ring(16, 26, 38, 3, true);
-  ring(24, 40, 62, 6, false); ring(32, 62, 84, 5, true);
-  for (let i = 0; i < 48; i++) { const a = Math.PI * 2 / 48 * i; s += `<circle cx="${c + Math.cos(a) * 90}" cy="${c + Math.sin(a) * 90}" r="2" fill="${fill}"/>`; }
+// ================= SVG art: Pichwai-style lotus, pads =================
+let gid = 0;
+const PETAL = "M0 0 C -15 -18 -14 -50 0 -72 C 14 -50 15 -18 0 0 Z";
+function petalDefs(id) {
+  return `<defs>
+    <linearGradient id="pb${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c94a72"/><stop offset=".7" stop-color="#ef8fac"/><stop offset="1" stop-color="#fde3ea"/></linearGradient>
+    <linearGradient id="pf${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e46f94"/><stop offset=".6" stop-color="#f7b3c7"/><stop offset="1" stop-color="#fff4f7"/></linearGradient>
+  </defs>`;
+}
+function sideLotus(opts = {}) {
+  const id = ++gid, leaves = opts.leaves !== false;
+  let s = `<svg viewBox="0 0 120 92" xmlns="http://www.w3.org/2000/svg">${petalDefs(id)}`;
+  if (leaves) s += `<path d="M6 88 Q30 70 60 86 Q90 70 114 88 Q60 96 6 88Z" fill="#2f7d5b"/><path d="M14 87 Q60 80 106 87" stroke="#1d5a40" stroke-width="1" fill="none"/>`;
+  const back = [-62, -38, 38, 62], mid = [-22, 22], front = [-48, 0, 48];
+  back.forEach(a => s += `<path d="${PETAL}" transform="translate(60,84) rotate(${a}) scale(.85)" fill="url(#pb${id})" stroke="#b83f66" stroke-width=".6"/>`);
+  mid.forEach(a => s += `<path d="${PETAL}" transform="translate(60,84) rotate(${a}) scale(.95)" fill="url(#pb${id})" stroke="#b83f66" stroke-width=".6"/>`);
+  front.forEach(a => s += `<path d="${PETAL}" transform="translate(60,86) rotate(${a}) scale(${a === 0 ? 1 : .78})" fill="url(#pf${id})" stroke="#d2557d" stroke-width=".6"/>`);
+  s += `<ellipse cx="60" cy="80" rx="9" ry="4" fill="#e3c16f"/>`;
   return s + "</svg>";
 }
-const G = "#d4a537";
-document.querySelectorAll(".m-door,.m-seal,.m-hero,.m-footer").forEach(el => el.innerHTML = mandalaSVG(G, "rgba(212,165,55,.35)"));
-document.querySelectorAll(".m-small").forEach(el => el.innerHTML = mandalaSVG("#8e1b2c", "rgba(212,165,55,.55)"));
-
-// stagger hero entrance
-document.querySelectorAll(".royal-card > *").forEach((el, i) => el.style.setProperty("--i", i));
-
-// ================= Toran + hanging diyas =================
-(function () {
-  const t = document.getElementById("toran");
-  const n = Math.max(9, Math.floor(window.innerWidth / 32));
+function bloomSVG() {
+  const id = ++gid;
+  // petals as groups we can rotate from closed bud -> open flower
+  const layers = [
+    { a: [-70, -45, 45, 70], s: .95, fill: `url(#pb${id})` },
+    { a: [-28, 28], s: 1.05, fill: `url(#pb${id})` },
+    { a: [-52, 0, 52], s: .9, fill: `url(#pf${id})` }
+  ];
+  let s = `<svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">${petalDefs(id)}
+    <path d="M20 192 Q70 160 120 186 Q170 160 220 192 Q120 206 20 192Z" fill="#2f7d5b"/>
+    <path d="M30 190 Q120 176 210 190" stroke="#1d5a40" stroke-width="1.2" fill="none"/>`;
+  layers.forEach(L => L.a.forEach(a => {
+    s += `<g transform="translate(120,184)"><g class="petal-g" data-open="${a}" style="transform:rotate(${a * 0.12}deg)"><path d="${PETAL}" transform="scale(${L.s * 1.5})" fill="${L.fill}" stroke="#b83f66" stroke-width=".5"/></g></g>`;
+  }));
+  s += `<ellipse cx="120" cy="176" rx="16" ry="6" fill="#e3c16f" opacity=".9"/></svg>`;
+  return s;
+}
+function padSVG(withFlower) {
+  const id = ++gid;
+  let s = `<svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="40" rx="46" ry="16" fill="#2f7d5b"/>
+    <path d="M50 40 L96 36 A46 16 0 0 0 90 32 Z" fill="#0f3a44"/>
+    <path d="M50 40 L12 34 M50 40 L30 52 M50 40 L72 54 M50 40 L80 28" stroke="#1d5a40" stroke-width="1"/>`;
+  if (withFlower) s += `<g transform="translate(30,-10) scale(.33)">${sideLotus({ leaves: false }).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g>`;
+  return s + "</svg>";
+}
+function placePads(el, n, scaleMax) {
+  if (!el) return;
   for (let i = 0; i < n; i++) {
-    const s = document.createElement("div");
-    s.className = "strand"; s.style.animationDelay = (Math.random() * -4) + "s";
-    const len = i % 3 === 0 ? 6 : (i % 2 ? 3 : 4);
-    let h = '<div class="leaf"></div>';
-    for (let b = 0; b < len; b++) h += `<div class="bead ${b % 3 === 1 ? "y" : b % 3 === 2 ? "r" : ""}"></div>`;
-    s.innerHTML = h + '<div class="bell"></div>';
-    t.appendChild(s);
+    const d = document.createElement("div");
+    d.className = "pad";
+    const w = 60 + Math.random() * (scaleMax || 70);
+    d.style.width = w + "px";
+    d.style.left = (i / n * 100 + Math.random() * 6 - 3) + "%";
+    d.style.top = (20 + Math.random() * 55) + "%";
+    d.style.setProperty("--r", (Math.random() * 16 - 8) + "deg");
+    d.style.animationDelay = (Math.random() * -5) + "s";
+    d.innerHTML = padSVG(Math.random() < .55);
+    el.appendChild(d);
   }
-  ["dsL", "dsR"].forEach(id => {
-    const el = document.getElementById(id); let h = "";
-    for (let i = 0; i < 4; i++) h += '<div class="chain"></div><div class="hang-diya"></div>';
-    el.innerHTML = h;
+}
+
+// paint the art
+document.getElementById("bloom").innerHTML = bloomSVG();
+["crest", "vcLotus", "footLotus"].forEach(id => document.getElementById(id).innerHTML = sideLotus());
+document.getElementById("knot").innerHTML = sideLotus({ leaves: false });
+document.querySelectorAll(".cd-lotus,.fc-lotus").forEach(el => el.innerHTML = sideLotus({ leaves: false }));
+["bTop", "bBot"].forEach(id => {
+  const el = document.getElementById(id), n = Math.max(8, Math.floor(Math.min(innerWidth, 600) / 40));
+  let h = ""; for (let i = 0; i < n; i++) h += sideLotus({ leaves: false });
+  el.innerHTML = h;
+});
+placePads(document.getElementById("introPads"), small() ? 6 : 9, 80);
+placePads(document.getElementById("heroPads"), small() ? 6 : 10, 60);
+placePads(document.getElementById("footPads"), small() ? 5 : 8, 50);
+function small() { return innerWidth < 600; }
+
+// mogra garland
+(function () {
+  const m = document.getElementById("mogra"), n = Math.max(10, Math.floor(innerWidth / 30));
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("div"); s.className = "m-strand"; s.style.animationDelay = (Math.random() * -4) + "s";
+    const len = i % 2 ? 6 : 9; let h = "";
+    for (let k = 0; k < len; k++) h += "<i></i>";
+    s.innerHTML = h + "<b></b>"; m.appendChild(s);
+  }
+})();
+document.querySelectorAll(".hero-inner > *").forEach((el, i) => el.style.setProperty("--i", i));
+
+// muhurat reveal petals
+(function () {
+  const wrap = document.getElementById("rlPetals");
+  const angles = [-80, -55, -30, -10, 10, 30, 55, 80];
+  angles.forEach((a, i) => {
+    const d = document.createElement("div"); d.className = "rp";
+    d.dataset.open = a;
+    d.style.transform = `rotate(${a * 0.08}deg) scale(1.05)`;
+    d.style.zIndex = 10 - Math.abs(i - 3.5);
+    d.innerHTML = `<svg viewBox="-20 -75 40 77" style="width:100%;height:100%">${petalDefs(++gid)}<path d="${PETAL}" fill="url(#${i % 2 ? "pf" : "pb"}${gid})" stroke="#b83f66" stroke-width=".4"/></svg>`;
+    wrap.appendChild(d);
   });
 })();
 
-// ================= Gate =================
-const gate = document.getElementById("gate");
-const site = document.getElementById("site");
-const music = document.getElementById("music");
-const musicBtn = document.getElementById("musicBtn");
-const COLORS = ["#d4a537", "#f7dc8b", "#c2185b", "#f08a24", "#ffffff", "#8e1b2c"];
-
-document.getElementById("openGate").addEventListener("click", () => {
+// ================= Intro: bloom =================
+const intro = document.getElementById("intro"), site = document.getElementById("site");
+const music = document.getElementById("music"), musicBtn = document.getElementById("musicBtn");
+const COLORS = ["#ef8fac", "#fbd3df", "#e3c16f", "#ffffff", "#2f7d5b", "#d2557d"];
+let opened = false;
+document.getElementById("bud").addEventListener("click", () => {
+  if (opened) return; opened = true;
   try { music.play().then(() => musicBtn.classList.add("playing")).catch(() => {}); } catch (e) {}
-  gate.classList.add("opening");
-  if (navigator.vibrate) navigator.vibrate([100, 60, 100]);
-  setTimeout(() => site.classList.add("show"), 1200);
-  setTimeout(() => { gate.style.opacity = "0"; }, 2000);
+  const bud = document.getElementById("bud"); bud.classList.add("open");
+  bud.querySelectorAll(".petal-g").forEach(g => g.style.transform = `rotate(${g.dataset.open}deg)`);
+  document.getElementById("introTap").textContent = "…a new beginning blooms";
+  if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
   setTimeout(() => {
-    gate.style.display = "none";
-    document.body.classList.remove("locked");
-    grandEntrance(); reveal(); watchScroll(); startPetals();
-  }, 3100);
+    if (typeof confetti === "function") confetti({ particleCount: 120, spread: 90, startVelocity: 35, origin: { y: .55 }, colors: COLORS, shapes: ["circle"] });
+    for (let i = 0; i < 50; i++) setTimeout(() => petal(rand(0, innerWidth), rand(-60, -10), true), i * 25);
+  }, 1100);
+  setTimeout(() => { site.classList.add("show"); intro.classList.add("gone"); }, 2300);
+  setTimeout(() => {
+    intro.style.display = "none"; document.body.classList.remove("locked");
+    reveal(); watchLotus(); startPetals();
+  }, 3700);
 });
-
 musicBtn.addEventListener("click", () => {
   if (music.paused) { music.play(); musicBtn.classList.add("playing"); }
   else { music.pause(); musicBtn.classList.remove("playing"); }
 });
 
-function grandEntrance() {
-  if (typeof confetti !== "function") return;
-  const end = Date.now() + 1600;
-  (function frame() {
-    confetti({ particleCount: 6, angle: 60, spread: 70, origin: { x: 0, y: .7 }, colors: COLORS });
-    confetti({ particleCount: 6, angle: 120, spread: 70, origin: { x: 1, y: .7 }, colors: COLORS });
-    if (Date.now() < end) requestAnimationFrame(frame);
-  })();
-  for (let i = 0; i < 70; i++) setTimeout(() => petal(rand(0, innerWidth), rand(-80, -10), true), i * 22);
-  fireworks(3);
-}
-
-// ================= Live sky: lanterns, glitter, fireworks =================
+// ================= Fireflies =================
 const sky = document.getElementById("sky"), sx = sky.getContext("2d");
-let W, H, DPR = Math.min(devicePixelRatio || 1, 2);
+let W, H; const DPR = Math.min(devicePixelRatio || 1, 2);
 function rs() { W = innerWidth; H = innerHeight; sky.width = W * DPR; sky.height = H * DPR; sx.setTransform(DPR, 0, 0, DPR, 0, 0); }
 rs(); addEventListener("resize", rs);
-const rand = (a, b) => a + Math.random() * (b - a);
-const small = innerWidth < 600;
-const lanterns = [], glitter = [], sparks = [];
-for (let i = 0; i < (small ? 10 : 18); i++) lanterns.push(newL(true));
-for (let i = 0; i < (small ? 45 : 80); i++) glitter.push({ x: rand(0, W), y: rand(0, H), r: rand(.6, 2.2), t: rand(0, 6), s: rand(.02, .06), vy: rand(-.15, -.03) });
-function newL(init) { const s = rand(9, 20); return { x: rand(0, W), y: init ? rand(0, H) : H + rand(20, 120), s, vy: rand(.25, .55) * (s / 15), sw: rand(0, 6), a: rand(.4, .75), f: rand(0, 10) }; }
-function drawL(l, t) {
-  const x = l.x + Math.sin(l.sw + t * .7) * 10, y = l.y, s = l.s, fl = .85 + Math.sin(t * 8 + l.f) * .08;
-  const g = sx.createRadialGradient(x, y, 0, x, y, s * 3);
-  g.addColorStop(0, `rgba(255,190,90,${.33 * l.a * fl})`); g.addColorStop(1, "rgba(255,150,60,0)");
-  sx.fillStyle = g; sx.beginPath(); sx.arc(x, y, s * 3, 0, 7); sx.fill();
-  sx.save(); sx.translate(x, y);
-  const b = sx.createLinearGradient(0, -s, 0, s);
-  b.addColorStop(0, `rgba(255,230,170,${l.a})`); b.addColorStop(.6, `rgba(255,160,70,${l.a})`); b.addColorStop(1, `rgba(200,60,40,${l.a})`);
-  sx.fillStyle = b; sx.beginPath();
-  sx.moveTo(-s * .55, -s * .9); sx.quadraticCurveTo(0, -s * 1.15, s * .55, -s * .9);
-  sx.lineTo(s * .42, s * .8); sx.quadraticCurveTo(0, s * .95, -s * .42, s * .8); sx.closePath(); sx.fill();
-  sx.fillStyle = `rgba(255,255,220,${.7 * fl})`; sx.beginPath(); sx.ellipse(0, s * .55, s * .14, s * .2, 0, 0, 7); sx.fill();
-  sx.restore();
-}
-function fireworks(n) {
-  for (let k = 0; k < n; k++) setTimeout(() => {
-    const cx = rand(W * .15, W * .85), cy = rand(H * .12, H * .4);
-    const col = ["255,215,120", "255,150,190", "255,255,230", "255,170,80"][k % 4];
-    for (let i = 0; i < 60; i++) { const a = Math.PI * 2 * i / 60, sp = rand(1.5, 4); sparks.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, col }); }
-  }, k * 450);
-}
+function rand(a, b) { return a + Math.random() * (b - a); }
+const flies = [];
+for (let i = 0; i < (small() ? 34 : 60); i++) flies.push({ x: rand(0, W), y: rand(0, H), vx: rand(-.3, .3), vy: rand(-.3, .3), t: rand(0, 6), s: rand(.02, .05), r: rand(1.2, 2.6) });
 let run = true;
 document.addEventListener("visibilitychange", () => { run = !document.hidden; if (run) requestAnimationFrame(frame); });
-function frame(ts) {
+function frame() {
   if (!run) return;
-  const t = ts / 1000; sx.clearRect(0, 0, W, H);
-  glitter.forEach(g => {
-    g.t += g.s; g.y += g.vy; if (g.y < -5) { g.y = H + 5; g.x = rand(0, W); }
-    const a = Math.max(0, Math.sin(g.t)) * .9;
-    sx.fillStyle = `rgba(255,225,150,${a})`; sx.beginPath(); sx.arc(g.x, g.y, g.r, 0, 7); sx.fill();
-    if (a > .75 && g.r > 1.6) { sx.strokeStyle = `rgba(255,240,200,${a * .6})`; sx.lineWidth = .6; sx.beginPath(); sx.moveTo(g.x - 5, g.y); sx.lineTo(g.x + 5, g.y); sx.moveTo(g.x, g.y - 5); sx.lineTo(g.x, g.y + 5); sx.stroke(); }
+  sx.clearRect(0, 0, W, H);
+  flies.forEach(f => {
+    f.t += f.s; f.vx += rand(-.03, .03); f.vy += rand(-.03, .03);
+    f.vx = Math.max(-.5, Math.min(.5, f.vx)); f.vy = Math.max(-.5, Math.min(.5, f.vy));
+    f.x += f.vx; f.y += f.vy;
+    if (f.x < -10) f.x = W + 10; if (f.x > W + 10) f.x = -10; if (f.y < -10) f.y = H + 10; if (f.y > H + 10) f.y = -10;
+    const a = (.2 + Math.max(0, Math.sin(f.t)) * .8) * .85;
+    const g = sx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 3.5);
+    g.addColorStop(0, `rgba(255,244,200,${a})`); g.addColorStop(.35, `rgba(255,214,120,${a * .45})`); g.addColorStop(1, "rgba(255,200,100,0)");
+    sx.fillStyle = g; sx.beginPath(); sx.arc(f.x, f.y, f.r * 3.5, 0, 7); sx.fill();
   });
-  lanterns.forEach((l, i) => { l.y -= l.vy; if (l.y < -60) lanterns[i] = newL(false); drawL(l, t); });
-  for (let i = sparks.length - 1; i >= 0; i--) {
-    const p = sparks[i]; p.x += p.vx; p.y += p.vy; p.vy += .04; p.vx *= .985; p.life -= .012;
-    if (p.life <= 0) { sparks.splice(i, 1); continue; }
-    sx.fillStyle = `rgba(${p.col},${p.life})`; sx.beginPath(); sx.arc(p.x, p.y, 1.8, 0, 7); sx.fill();
-  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-// ================= Petals =================
-const petalBg = ["linear-gradient(135deg,#ff9ab5,#c2185b)", "linear-gradient(135deg,#ffd56b,#f08a24)", "linear-gradient(135deg,#fff0a0,#f7b733)", "linear-gradient(135deg,#ff6b6b,#8e1b2c)"];
+// ================= Lotus petals falling =================
+const petalBg = ["linear-gradient(180deg,#fde3ea,#ef8fac)", "linear-gradient(180deg,#fff4f7,#f7b3c7)", "linear-gradient(180deg,#f7b3c7,#d2557d)", "linear-gradient(180deg,#fff6d6,#e3c16f)"];
 function petal(x, y, burst) {
   const p = document.createElement("div"); p.className = "petal";
-  const z = rand(9, 17); p.style.width = z + "px"; p.style.height = z * 1.3 + "px";
+  const z = rand(9, 15); p.style.width = z + "px"; p.style.height = z * 1.7 + "px";
   p.style.left = (x ?? rand(0, innerWidth)) + "px"; p.style.top = (y ?? -30) + "px";
   p.style.background = petalBg[Math.floor(Math.random() * petalBg.length)];
-  p.style.setProperty("--dx", rand(-130, 130) + "px");
+  p.style.setProperty("--dx", rand(-140, 140) + "px");
   p.style.setProperty("--dy", (burst ? rand(300, 800) : innerHeight + 60) + "px");
-  p.style.setProperty("--rot", rand(-540, 540) + "deg");
-  const d = burst ? rand(2.5, 4.5) : rand(8, 13); p.style.animationDuration = d + "s";
+  p.style.setProperty("--rot", rand(-500, 500) + "deg");
+  const d = burst ? rand(2.8, 4.8) : rand(9, 14); p.style.animationDuration = d + "s";
   document.getElementById("petals").appendChild(p); setTimeout(() => p.remove(), d * 1000);
 }
-function startPetals() { setInterval(() => petal(), 1300); }
+function startPetals() { setInterval(() => petal(), 1500); }
 document.getElementById("showerBtn").addEventListener("click", () => {
   for (let i = 0; i < 70; i++) setTimeout(() => petal(rand(0, innerWidth), rand(-80, -10), true), i * 22);
-  fireworks(2);
   if (navigator.vibrate) navigator.vibrate(60);
 });
 
-// ================= Royal scroll =================
-let scrollOpened = false;
-function openScroll() {
-  if (scrollOpened) return; scrollOpened = true;
-  document.getElementById("royalScroll").classList.add("open");
-  document.getElementById("scrollHint").textContent = "Save the date";
+// ================= Muhurat lotus opens on scroll =================
+let lotusOpened = false;
+function openLotus() {
+  if (lotusOpened) return; lotusOpened = true;
+  const rl = document.getElementById("revealLotus"); rl.classList.add("open");
+  rl.querySelectorAll(".rp").forEach(p => {
+    const a = +p.dataset.open;
+    p.style.transform = `rotate(${a * 1.15}deg) translateY(${Math.abs(a) > 40 ? 10 : 30}px) scale(${Math.abs(a) > 40 ? .95 : .75})`;
+    p.style.opacity = Math.abs(a) > 20 ? ".95" : ".0";
+  });
+  document.getElementById("muhuratHint").textContent = "Save the date";
   setTimeout(() => {
-    const r = document.getElementById("royalScroll").getBoundingClientRect();
-    if (typeof confetti === "function") confetti({ particleCount: 140, spread: 100, startVelocity: 38, origin: { y: Math.min(.9, Math.max(.1, (r.top + r.height / 2) / innerHeight)) }, colors: COLORS });
-  }, 1800);
+    const r = rl.getBoundingClientRect();
+    if (typeof confetti === "function") confetti({ particleCount: 130, spread: 100, startVelocity: 34, origin: { y: Math.min(.9, Math.max(.1, (r.top + r.height / 2) / innerHeight)) }, colors: COLORS });
+  }, 1500);
 }
-document.getElementById("royalScroll").addEventListener("click", openScroll);
-function watchScroll() {
-  const el = document.getElementById("royalScroll");
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setTimeout(openScroll, 300); io.disconnect(); } }), { threshold: .6 });
+document.getElementById("revealLotus").addEventListener("click", openLotus);
+function watchLotus() {
+  const el = document.getElementById("revealLotus");
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { setTimeout(openLotus, 300); io.disconnect(); } }), { threshold: .55 });
   io.observe(el);
 }
 
 // ================= Countdown (11:30 AM IST, 24 Dec 2026) =================
-const target = new Date("2026-12-24T11:30:00+05:30").getTime();
-const C = 276.5, pad = n => String(n).padStart(2, "0");
-function setRing(id, frac) { document.getElementById(id).style.strokeDashoffset = C * (1 - Math.max(0, Math.min(1, frac))); }
+const target = new Date("2026-12-24T11:30:00+05:30").getTime(), pad = n => String(n).padStart(2, "0");
 function tick() {
   const d = Math.max(0, target - Date.now());
-  const days = Math.floor(d / 864e5), hrs = Math.floor(d % 864e5 / 36e5), min = Math.floor(d % 36e5 / 6e4), sec = Math.floor(d % 6e4 / 1e3);
-  document.getElementById("days").textContent = pad(days);
-  document.getElementById("hours").textContent = pad(hrs);
-  document.getElementById("minutes").textContent = pad(min);
-  document.getElementById("seconds").textContent = pad(sec);
-  setRing("rDays", days / 60); setRing("rHours", hrs / 24); setRing("rMin", min / 60); setRing("rSec", sec / 60);
+  document.getElementById("days").textContent = pad(Math.floor(d / 864e5));
+  document.getElementById("hours").textContent = pad(Math.floor(d % 864e5 / 36e5));
+  document.getElementById("minutes").textContent = pad(Math.floor(d % 36e5 / 6e4));
+  document.getElementById("seconds").textContent = pad(Math.floor(d % 6e4 / 1e3));
 }
 tick(); setInterval(tick, 1000);
 
-// ================= Diya =================
-const diya = document.getElementById("diya");
-const msgs = ["Thank you for your blessings ♥", "Shubh Aashirwad ♥", "Your love means the world ♥"];
-diya.addEventListener("click", () => {
-  diya.classList.add("lit");
-  document.getElementById("blessMsg").textContent = msgs[Math.floor(Math.random() * msgs.length)];
-  const r = diya.getBoundingClientRect();
-  if (typeof confetti === "function") confetti({ particleCount: 70, spread: 70, startVelocity: 30, origin: { x: (r.left + r.width / 2) / innerWidth, y: r.top / innerHeight }, colors: ["#ffd56b", "#ff9f43", "#fff3c4"] });
-  fireworks(1);
+// ================= Deepdaan: float diyas on the river =================
+const river = document.getElementById("river");
+const wishes = ["Shubh Aashirwad ♥", "May their love glow forever", "Thank you for your blessings ♥"];
+let diyaCount = 0;
+function floatDiya(y) {
+  const d = document.createElement("div"); d.className = "float-diya";
+  d.style.left = "-40px"; d.style.top = Math.max(50, Math.min(170, y)) + "px";
+  const dur = rand(9, 13); d.style.animationDuration = dur + "s";
+  river.appendChild(d); setTimeout(() => d.remove(), dur * 1000);
+}
+river.addEventListener("click", e => {
+  const r = river.getBoundingClientRect();
+  floatDiya(e.clientY - r.top);
+  document.getElementById("riverMsg").textContent = wishes[diyaCount++ % wishes.length];
+  if (navigator.vibrate) navigator.vibrate(50);
 });
+// a few diyas already floating
+setInterval(() => { if (site.classList.contains("show")) floatDiya(rand(60, 170)); }, 3500);
 
 // ================= Share =================
-document.getElementById("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent("🪔 Shubh Vivah 🪔\nYou're invited to the wedding of Aashka & Ishan — Thursday, 24 December 2026, 11:30 AM onwards at Taste Carnival, Vadodara.\nOpen the invite: " + location.href.split("?")[0]);
+document.getElementById("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent("🪷 Shubh Vivah 🪷\nYou're invited to the wedding of Aashka & Ishan — Thursday, 24 December 2026, 11:30 AM onwards at Taste Carnival, Vadodara.\nOpen the invite: " + location.href.split("?")[0]);
 
 // ================= Reveal =================
 const items = document.querySelectorAll(".reveal");
