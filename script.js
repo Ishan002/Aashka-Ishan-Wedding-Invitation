@@ -202,7 +202,7 @@ function openLotus() {
     p.style.transform = `rotate(${a * 1.15}deg) translateY(${Math.abs(a) > 40 ? 10 : 30}px) scale(${Math.abs(a) > 40 ? .95 : .75})`;
     p.style.opacity = Math.abs(a) > 20 ? ".95" : ".0";
   });
-  document.getElementById("muhuratHint").textContent = "Save the date";
+  document.getElementById("muhuratHint").textContent = "Mark your calendar";
   setTimeout(() => {
     const r = rl.getBoundingClientRect();
     if (typeof confetti === "function") confetti({ particleCount: 130, spread: 100, startVelocity: 34, origin: { y: Math.min(.9, Math.max(.1, (r.top + r.height / 2) / innerHeight)) }, colors: COLORS });
@@ -228,7 +228,7 @@ tick(); setInterval(tick, 1000);
 
 // ================= Deepdaan: float diyas on the river =================
 const river = document.getElementById("river");
-const wishes = ["Shubh Aashirwad ♥", "May their love glow forever", "Thank you for your blessings ♥"];
+const wishes = ["Sending our blessings ♥", "May their love glow forever", "Thank you for your blessings ♥"];
 let diyaCount = 0;
 function floatDiya(y) {
   const d = document.createElement("div"); d.className = "float-diya";
@@ -246,7 +246,7 @@ river.addEventListener("click", e => {
 setInterval(() => { if (site.classList.contains("show")) floatDiya(rand(60, 170)); }, 3500);
 
 // ================= Share =================
-document.getElementById("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent("🪷 Shubh Vivah 🪷\nYou're invited to the wedding of Aashka & Ishan — Thursday, 24 December 2026, 11:30 AM onwards at Taste Carnival, Vadodara.\nOpen the invite: " + location.href.split("?")[0]);
+document.getElementById("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent("💍 Engagement Program 💍\nYou're invited to the engagement program of Aashka & Ishan — Thursday, 24 December 2026, 11:30 AM onwards at Taste Carnival, Vadodara.\nOpen the invite: " + location.href.split("?")[0]);
 
 // ================= Reveal =================
 const items = document.querySelectorAll(".reveal");

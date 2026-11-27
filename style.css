@@ -312,3 +312,17 @@ section.countdown::before,section.families::before,section.deepdaan::before{cont
 .kk-btn{margin-top:20px;padding:14px 30px;border:none;border-radius:40px;cursor:pointer;font-family:'Marcellus',serif;letter-spacing:2px;text-transform:uppercase;font-size:13px;color:#fff6d6;
   background:linear-gradient(135deg,#9c1c3a,#5a0f22);box-shadow:0 0 0 2px #e6c36e,0 10px 24px rgba(90,15,34,.45);animation:pulseSeal 2.4s ease-in-out infinite}
 .btn.pink{background:linear-gradient(135deg,#9c1c3a,#5a0f22)!important;color:#fff6d6!important;box-shadow:0 0 0 2px #e6c36e,0 10px 24px rgba(0,0,0,.35)!important}
+
+/* ===== English titles ===== */
+.shubh,.kk-title{font-family:'Cinzel Decorative','Cinzel',serif;font-weight:700;letter-spacing:1px;line-height:1.12}
+.shubh{font-size:clamp(38px,11vw,62px)}
+.kk-title{font-size:clamp(32px,9.5vw,48px)}
+.foot-hi,.ec-title{font-family:'Cinzel',serif;font-weight:700;letter-spacing:1.5px}
+.foot-hi{font-size:22px}
+.ec-title{font-size:20px;margin:4px 0}
+.shloka,.kk-shloka,.ec-shloka{font-family:'Cinzel',serif;font-weight:500;letter-spacing:2px;text-transform:uppercase;font-size:13px}
+.sa-big{font-family:'Cinzel Decorative',serif;font-size:clamp(26px,8vw,36px)}
+.sa-small{font-family:'Cinzel',serif;letter-spacing:1.5px;font-size:12px;text-transform:uppercase}
+.jsk{font-family:'Cinzel',serif;letter-spacing:3px;text-transform:uppercase;font-size:20px}
+.gujarati{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px}
+.env-to{font-size:26px}
